@@ -161,6 +161,10 @@ abgelaufen, blendet sich der Kasten aus und der Abschnitt verweist auf fussball.
 **Die Liste muss von Hand nachgezogen werden.** Wie das geht, steht im Kopf von
 `spiele.ts`. Spätestens wenn die letzte Partie gespielt ist, sollte jemand ran.
 
+In derselben Datei stehen die **Hallenturniere** (`hallenturniere`). Sie finden auf dem
+Festland statt und erscheinen als eigener Block unter den Heimspielen. Jedes Turnier
+verschwindet nach dem Anstoß des letzten SCN-Spiels, der Block mit dem letzten Turnier.
+
 ### Widget für die nächsten Spiele
 
 fussball.de bietet offizielle Widgets an, unter anderem für Tabelle, Kader sowie

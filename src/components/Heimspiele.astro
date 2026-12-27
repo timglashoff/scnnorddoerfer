@@ -1,9 +1,10 @@
 ---
 import { Icon } from 'astro-icon/components';
-import { kommendeHeimspiele, heimspieleStand, spielTag, spielZeit, spielMonat } from '../data/spiele';
+import { kommendeHeimspiele, kommendeHallenturniere, heimspieleStand, spielTag, spielZeit, spielMonat } from '../data/spiele';
 import { fussballDeVerein } from '../data/verein';
 
 const spiele = kommendeHeimspiele();
+const turniere = kommendeHallenturniere();
 
 // Nach Monat buendeln, damit die Liste Struktur bekommt
 const monate: { name: string; spiele: typeof spiele }[] = [];
@@ -58,6 +59,28 @@ for (const s of spiele) {
       <a href={fussballDeVerein} target="_blank" rel="noopener">Vereinsseite bei fussball.de</a>.
     </p>
 
+    {turniere.length > 0 && (
+      <section class="monat turniere" data-turniere>
+        <h3>Hallenturniere auf dem Festland</h3>
+        <p class="turniere__hinweis">
+          Im Winter spielen unsere Mannschaften bei den Hallen-Kreisturnieren. Angegeben ist
+          jeweils der Beginn unseres ersten Spiels.
+        </p>
+        <ul>
+          {turniere.map((t) => (
+            <li class="spiel spiel--turnier" data-turnier-ende={t.letztesSpiel}>
+              <span class="spiel__tag">{spielTag(t)}</span>
+              <span class="spiel__zeit">ab {spielZeit(t)}</span>
+              <span class="spiel__paarung">
+                <strong>{t.mannschaft}</strong>
+                <span class="turnier__ort">{t.halle}, {t.ort}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
     <p class="heimspiele__fuss">
       <Icon name="tabler:info-circle" aria-hidden="true" />
       <span>
@@ -93,6 +116,15 @@ for (const s of spiele) {
   if (offen === 0) {
     if (liste) liste.hidden = true;
     if (leer) leer.hidden = false;
+  }
+
+  const turnierBlock = document.querySelector<HTMLElement>('[data-turniere]');
+  if (turnierBlock) {
+    const turniere = [...turnierBlock.querySelectorAll<HTMLElement>('[data-turnier-ende]')];
+    for (const t of turniere) {
+      t.hidden = new Date(t.dataset.turnierEnde ?? '').getTime() < jetzt;
+    }
+    turnierBlock.hidden = turniere.every((t) => t.hidden);
   }
 </script>
 
@@ -148,6 +180,19 @@ for (const s of spiele) {
     text-transform: uppercase;
     color: var(--text-on-dark-muted);
   }
+
+  .turniere { margin-top: 2.8rem; }
+  .turniere__hinweis {
+    max-width: 60ch;
+    margin: 0.8rem 0 0.2rem;
+    font-size: 0.95rem;
+    color: var(--text-on-dark-muted);
+  }
+  .turnier__ort { display: block; color: var(--text-on-dark-muted); }
+  @media (min-width: 46rem) {
+    .spiel--turnier { grid-template-columns: 7rem 8rem minmax(0, 1fr); }
+  }
+  .spiel[hidden], .monat[hidden] { display: none; }
 
   .heimspiele__leer { max-width: 60ch; color: var(--text-on-dark-muted); }
   .heimspiele__leer a, .heimspiele__fuss a { color: var(--scn-gold); }
